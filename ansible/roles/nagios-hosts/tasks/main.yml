@@ -1,0 +1,27 @@
+---
+- name: Ensure directory for host configs exists
+  file:
+    path: /etc/nagios/conf.d/hosts
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Render host definitions for app/db/web
+  template:
+    src: host.cfg.j2
+    dest: "/etc/nagios/conf.d/hosts/{{ item.name }}.cfg"
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - { name: "app-vm1", address: "192.168.0.2" }
+    - { name: "db-vm1",  address: "192.168.0.3" }
+    - { name: "web-vm1", address: "192.168.0.4" }
+  vars:
+    use_templates: "{{ nagios_templates | default(['linux-server','generic-host']) }}"
+
+- name: Reload Nagios
+  service:
+    name: nagios
+    state: reloaded

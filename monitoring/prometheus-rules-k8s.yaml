@@ -1,0 +1,44 @@
+groups:
+- name: k8s-app-rules
+  interval: 30s
+  rules:
+    - alert: PodContainerOOMKilled
+      expr: |
+        max_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[5m]) > 0
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Container OOMKilled ({{ $labels.pod }})"
+        description: "Container {{ $labels.container }} in pod {{ $labels.pod }} (ns {{ $labels.namespace }}) was OOMKilled recently."
+
+    - alert: HighContainerMemoryUsage
+      expr: |
+        (container_memory_working_set_bytes{container!=""}
+          / on (pod, namespace) kube_pod_container_resource_limits{resource="memory"})
+        > 0.9
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High memory usage (>90%)"
+        description: "Container {{ $labels.container }} in pod {{ $labels.pod }} is using >90% of its memory limit."
+
+    - alert: ExcessivePodRestarts
+      expr: |
+        increase(kube_pod_container_status_restarts_total{container!=""}[10m]) > 3
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Frequent restarts ({{ $labels.pod }})"
+        description: "Container {{ $labels.container }} in pod {{ $labels.pod }} restarted >3 times over 10m."
+
+    - alert: NodeDiskPressure
+      expr: kube_node_status_condition{condition="DiskPressure",status="true"} == 1
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Node under DiskPressure"
+        description: "Node {{ $labels.node }} reports DiskPressure."

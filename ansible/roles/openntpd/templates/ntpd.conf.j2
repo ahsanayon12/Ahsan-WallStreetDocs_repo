@@ -1,0 +1,9 @@
+# Managed by Ansible
+# OpenNTPD config. Docs: man ntpd.conf
+# Servers:
+{% for s in ntp_servers %}
+server {{ s }}
+{% endfor %}
+
+# Listen on all IPv4
+listen on 0.0.0.0

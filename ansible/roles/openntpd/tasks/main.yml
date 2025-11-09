@@ -1,0 +1,26 @@
+---
+- name: Install OpenNTPD
+  package:
+    name: openntpd
+    state: present
+
+- name: Template OpenNTPD config
+  template:
+    src: ntpd.conf.j2
+    dest: /etc/openntpd/ntpd.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Symlink /etc/ntpd.conf for compatibility with requirement
+  file:
+    src: /etc/openntpd/ntpd.conf
+    dest: /etc/ntpd.conf
+    state: link
+    force: yes
+
+- name: Enable and restart OpenNTPD
+  service:
+    name: openntpd
+    state: restarted
+    enabled: true

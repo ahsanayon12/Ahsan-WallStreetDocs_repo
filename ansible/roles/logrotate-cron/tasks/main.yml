@@ -1,0 +1,13 @@
+---
+- name: Install logrotate
+  package:
+    name: logrotate
+    state: present
+
+- name: Create cron job to run logrotate every 10 minutes between 02:00-04:59
+  cron:
+    name: "logrotate between 02-04 every 10 min"
+    minute: "*/10"
+    hour: "2-4"
+    job: "/usr/sbin/logrotate /etc/logrotate.conf"
+    state: present

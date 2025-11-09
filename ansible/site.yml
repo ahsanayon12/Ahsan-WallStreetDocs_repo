@@ -1,0 +1,30 @@
+---
+# Usage examples:
+#   ansible all -i inventory.ini -m setup -a 'filter=ansible_*'
+#   ansible-playbook -i inventory.ini site.yml
+- name: Case Study — orchestrate all tasks
+  hosts: all
+  become: true
+  vars:
+    # Common NTP servers (edit as required for your infra)
+    ntp_servers:
+      - 0.pool.ntp.org
+      - 1.pool.ntp.org
+      - 2.pool.ntp.org
+    nagios_templates:
+      - linux-server
+      - generic-host
+
+  pre_tasks:
+    - name: Ensure apt cache is up to date (Debian/Ubuntu)
+      apt:
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+  roles:
+    - role: logrotate-cron
+      when: "'monitoring' not in group_names"   # run on app/db/web; optional on monitoring host
+    - role: openntpd
+      when: "'monitoring' not in group_names"   # deploy to app/db/web
+    - role: nagios-hosts
+      when: "'monitoring' in group_names"       # configure on Nagios server only
